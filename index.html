@@ -1,0 +1,554 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>高频词汇 · 发音练习</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'PingFang SC', 'Microsoft YaHei', sans-serif;
+    line-height: 1.6;
+    background: #f8f9fa;
+    color: #333;
+    padding: 20px;
+    max-width: 800px;
+    margin: 0 auto;
+  }
+
+  header {
+    text-align: center;
+    margin-bottom: 24px;
+    padding-bottom: 16px;
+    border-bottom: 2px solid #e9ecef;
+  }
+
+  h1 {
+    font-size: 1.8em;
+    color: #212529;
+    margin-bottom: 8px;
+  }
+
+  .subtitle {
+    color: #6c757d;
+    font-size: 0.95em;
+  }
+
+  .stats {
+    display: inline-block;
+    background: #e3f2fd;
+    color: #1565c0;
+    padding: 4px 12px;
+    border-radius: 12px;
+    font-size: 0.85em;
+    margin-top: 8px;
+  }
+
+  .search-bar {
+    margin-bottom: 20px;
+    position: relative;
+  }
+
+  .search-bar input {
+    width: 100%;
+    padding: 12px 16px 12px 40px;
+    border: 1px solid #dee2e6;
+    border-radius: 8px;
+    font-size: 1em;
+    background: #fff;
+    transition: border-color 0.2s;
+  }
+
+  .search-bar input:focus {
+    outline: none;
+    border-color: #007bff;
+    box-shadow: 0 0 0 3px rgba(0,123,255,0.1);
+  }
+
+  .search-bar .search-icon {
+    position: absolute;
+    left: 14px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: #adb5bd;
+    font-size: 1.1em;
+  }
+
+  .word-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .word-item {
+    display: flex;
+    align-items: center;
+    padding: 12px 16px;
+    background: #fff;
+    border: 1px solid #e9ecef;
+    border-radius: 8px;
+    transition: all 0.2s;
+    cursor: default;
+  }
+
+  .word-item:hover {
+    border-color: #007bff;
+    box-shadow: 0 2px 8px rgba(0,123,255,0.08);
+  }
+
+  .word-item.marked {
+    background: #e8f5e9;
+    border-color: #66bb6a;
+  }
+
+  .english-section {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .word {
+    font-weight: 600;
+    font-size: 1.15em;
+    color: #212529;
+  }
+
+  .speaker-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    border: none;
+    background: #007bff;
+    color: #fff;
+    border-radius: 50%;
+    cursor: pointer;
+    font-size: 0.9em;
+    transition: all 0.2s;
+    flex-shrink: 0;
+  }
+
+  .speaker-btn:hover {
+    background: #0056b3;
+    transform: scale(1.1);
+  }
+
+  .speaker-btn.playing {
+    background: #28a745;
+    animation: pulse 0.6s ease;
+  }
+
+  @keyframes pulse {
+    0% { transform: scale(1); }
+    50% { transform: scale(1.2); }
+    100% { transform: scale(1); }
+  }
+
+  .chinese-section {
+    flex: 1;
+    min-width: 0;
+    text-align: right;
+    color: #495057;
+    font-size: 1em;
+  }
+
+  .mark-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    border: 1px solid #dee2e6;
+    background: transparent;
+    color: #adb5bd;
+    border-radius: 50%;
+    cursor: pointer;
+    font-size: 0.8em;
+    transition: all 0.2s;
+    flex-shrink: 0;
+    margin-left: 8px;
+  }
+
+  .mark-btn:hover {
+    border-color: #66bb6a;
+    color: #66bb6a;
+  }
+
+  .word-item.marked .mark-btn {
+    background: #66bb6a;
+    color: #fff;
+    border-color: #66bb6a;
+  }
+
+  .empty-hint {
+    text-align: center;
+    color: #6c757d;
+    padding: 40px 0;
+    font-size: 1.1em;
+  }
+
+  footer {
+    text-align: center;
+    margin-top: 32px;
+    padding-top: 16px;
+    border-top: 1px solid #e9ecef;
+    color: #6c757d;
+    font-size: 0.85em;
+  }
+
+  @media (max-width: 480px) {
+    body { padding: 12px; }
+    .word-item { padding: 10px 12px; flex-wrap: wrap; gap: 6px; }
+    .chinese-section { text-align: left; flex-basis: 100%; padding-left: 40px; }
+    h1 { font-size: 1.4em; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>高频词汇 · 发音练习</h1>
+  <div class="subtitle">精选 30 个高频词汇，点击发音，边听边学</div>
+  <div class="stats">共 30 个词条</div>
+</header>
+
+<div class="search-bar">
+  <span class="search-icon">🔍</span>
+  <input type="text" id="searchInput" placeholder="搜索词汇..." autocomplete="off">
+</div>
+
+<div class="word-list" id="wordList">
+    <div class="word-item">
+    <div class="english-section">
+      <span class="word">Spot</span>
+      <button class="speaker-btn" data-word="Spot" onclick="speak(this.getAttribute('data-word'))">🔊</button>
+    </div>
+    <span class="chinese-section">发现；注意到</span>
+    <button class="mark-btn" onclick="toggleMark(this)" title="标记已掌握">✓</button>
+  </div>
+  <div class="word-item">
+    <div class="english-section">
+      <span class="word">Be obliged to do sth</span>
+      <button class="speaker-btn" data-word="Be obliged to do sth" onclick="speak(this.getAttribute('data-word'))">🔊</button>
+    </div>
+    <span class="chinese-section">不得不做某事</span>
+    <button class="mark-btn" onclick="toggleMark(this)" title="标记已掌握">✓</button>
+  </div>
+  <div class="word-item">
+    <div class="english-section">
+      <span class="word">Be convinced that…</span>
+      <button class="speaker-btn" data-word="Be convinced that…" onclick="speak(this.getAttribute('data-word'))">🔊</button>
+    </div>
+    <span class="chinese-section">相信……</span>
+    <button class="mark-btn" onclick="toggleMark(this)" title="标记已掌握">✓</button>
+  </div>
+  <div class="word-item">
+    <div class="english-section">
+      <span class="word">Prove (to be)</span>
+      <button class="speaker-btn" data-word="Prove (to be)" onclick="speak(this.getAttribute('data-word'))">🔊</button>
+    </div>
+    <span class="chinese-section">证明是；结果是</span>
+    <button class="mark-btn" onclick="toggleMark(this)" title="标记已掌握">✓</button>
+  </div>
+  <div class="word-item">
+    <div class="english-section">
+      <span class="word">Possession</span>
+      <button class="speaker-btn" data-word="Possession" onclick="speak(this.getAttribute('data-word'))">🔊</button>
+    </div>
+    <span class="chinese-section">财产</span>
+    <button class="mark-btn" onclick="toggleMark(this)" title="标记已掌握">✓</button>
+  </div>
+  <div class="word-item">
+    <div class="english-section">
+      <span class="word">Trail</span>
+      <button class="speaker-btn" data-word="Trail" onclick="speak(this.getAttribute('data-word'))">🔊</button>
+    </div>
+    <span class="chinese-section">踪迹</span>
+    <button class="mark-btn" onclick="toggleMark(this)" title="标记已掌握">✓</button>
+  </div>
+  <div class="word-item">
+    <div class="english-section">
+      <span class="word">Deny</span>
+      <button class="speaker-btn" data-word="Deny" onclick="speak(this.getAttribute('data-word'))">🔊</button>
+    </div>
+    <span class="chinese-section">否认</span>
+    <button class="mark-btn" onclick="toggleMark(this)" title="标记已掌握">✓</button>
+  </div>
+  <div class="word-item">
+    <div class="english-section">
+      <span class="word">Charge</span>
+      <button class="speaker-btn" data-word="Charge" onclick="speak(this.getAttribute('data-word'))">🔊</button>
+    </div>
+    <span class="chinese-section">费用</span>
+    <button class="mark-btn" onclick="toggleMark(this)" title="标记已掌握">✓</button>
+  </div>
+  <div class="word-item">
+    <div class="english-section">
+      <span class="word">Be named after</span>
+      <button class="speaker-btn" data-word="Be named after" onclick="speak(this.getAttribute('data-word'))">🔊</button>
+    </div>
+    <span class="chinese-section">以……命名</span>
+    <button class="mark-btn" onclick="toggleMark(this)" title="标记已掌握">✓</button>
+  </div>
+  <div class="word-item">
+    <div class="english-section">
+      <span class="word">Remain to be done</span>
+      <button class="speaker-btn" data-word="Remain to be done" onclick="speak(this.getAttribute('data-word'))">🔊</button>
+    </div>
+    <span class="chinese-section">有待完成</span>
+    <button class="mark-btn" onclick="toggleMark(this)" title="标记已掌握">✓</button>
+  </div>
+  <div class="word-item">
+    <div class="english-section">
+      <span class="word">It is no good doing sth</span>
+      <button class="speaker-btn" data-word="It is no good doing sth" onclick="speak(this.getAttribute('data-word'))">🔊</button>
+    </div>
+    <span class="chinese-section">做某事没好处</span>
+    <button class="mark-btn" onclick="toggleMark(this)" title="标记已掌握">✓</button>
+  </div>
+  <div class="word-item">
+    <div class="english-section">
+      <span class="word">Strike</span>
+      <button class="speaker-btn" data-word="Strike" onclick="speak(this.getAttribute('data-word'))">🔊</button>
+    </div>
+    <span class="chinese-section">袭击</span>
+    <button class="mark-btn" onclick="toggleMark(this)" title="标记已掌握">✓</button>
+  </div>
+  <div class="word-item">
+    <div class="english-section">
+      <span class="word">Force sth on sb</span>
+      <button class="speaker-btn" data-word="Force sth on sb" onclick="speak(this.getAttribute('data-word'))">🔊</button>
+    </div>
+    <span class="chinese-section">把某事强加于某人</span>
+    <button class="mark-btn" onclick="toggleMark(this)" title="标记已掌握">✓</button>
+  </div>
+  <div class="word-item">
+    <div class="english-section">
+      <span class="word">Be guilty of sth</span>
+      <button class="speaker-btn" data-word="Be guilty of sth" onclick="speak(this.getAttribute('data-word'))">🔊</button>
+    </div>
+    <span class="chinese-section">犯有……罪</span>
+    <button class="mark-btn" onclick="toggleMark(this)" title="标记已掌握">✓</button>
+  </div>
+  <div class="word-item">
+    <div class="english-section">
+      <span class="word">Work part-time</span>
+      <button class="speaker-btn" data-word="Work part-time" onclick="speak(this.getAttribute('data-word'))">🔊</button>
+    </div>
+    <span class="chinese-section">做兼职</span>
+    <button class="mark-btn" onclick="toggleMark(this)" title="标记已掌握">✓</button>
+  </div>
+  <div class="word-item">
+    <div class="english-section">
+      <span class="word">Dress</span>
+      <button class="speaker-btn" data-word="Dress" onclick="speak(this.getAttribute('data-word'))">🔊</button>
+    </div>
+    <span class="chinese-section">给……穿衣</span>
+    <button class="mark-btn" onclick="toggleMark(this)" title="标记已掌握">✓</button>
+  </div>
+  <div class="word-item">
+    <div class="english-section">
+      <span class="word">Anxious</span>
+      <button class="speaker-btn" data-word="Anxious" onclick="speak(this.getAttribute('data-word'))">🔊</button>
+    </div>
+    <span class="chinese-section">焦虑的</span>
+    <button class="mark-btn" onclick="toggleMark(this)" title="标记已掌握">✓</button>
+  </div>
+  <div class="word-item">
+    <div class="english-section">
+      <span class="word">Qualify sb for sth</span>
+      <button class="speaker-btn" data-word="Qualify sb for sth" onclick="speak(this.getAttribute('data-word'))">🔊</button>
+    </div>
+    <span class="chinese-section">使某人有资格获得</span>
+    <button class="mark-btn" onclick="toggleMark(this)" title="标记已掌握">✓</button>
+  </div>
+  <div class="word-item">
+    <div class="english-section">
+      <span class="word">Serve</span>
+      <button class="speaker-btn" data-word="Serve" onclick="speak(this.getAttribute('data-word'))">🔊</button>
+    </div>
+    <span class="chinese-section">服务</span>
+    <button class="mark-btn" onclick="toggleMark(this)" title="标记已掌握">✓</button>
+  </div>
+  <div class="word-item">
+    <div class="english-section">
+      <span class="word">Lay off</span>
+      <button class="speaker-btn" data-word="Lay off" onclick="speak(this.getAttribute('data-word'))">🔊</button>
+    </div>
+    <span class="chinese-section">裁员</span>
+    <button class="mark-btn" onclick="toggleMark(this)" title="标记已掌握">✓</button>
+  </div>
+  <div class="word-item">
+    <div class="english-section">
+      <span class="word">Considerate</span>
+      <button class="speaker-btn" data-word="Considerate" onclick="speak(this.getAttribute('data-word'))">🔊</button>
+    </div>
+    <span class="chinese-section">体贴的</span>
+    <button class="mark-btn" onclick="toggleMark(this)" title="标记已掌握">✓</button>
+  </div>
+  <div class="word-item">
+    <div class="english-section">
+      <span class="word">Spare sb the trouble</span>
+      <button class="speaker-btn" data-word="Spare sb the trouble" onclick="speak(this.getAttribute('data-word'))">🔊</button>
+    </div>
+    <span class="chinese-section">免去某人的麻烦</span>
+    <button class="mark-btn" onclick="toggleMark(this)" title="标记已掌握">✓</button>
+  </div>
+  <div class="word-item">
+    <div class="english-section">
+      <span class="word">At a time</span>
+      <button class="speaker-btn" data-word="At a time" onclick="speak(this.getAttribute('data-word'))">🔊</button>
+    </div>
+    <span class="chinese-section">一次</span>
+    <button class="mark-btn" onclick="toggleMark(this)" title="标记已掌握">✓</button>
+  </div>
+  <div class="word-item">
+    <div class="english-section">
+      <span class="word">Make a fortune</span>
+      <button class="speaker-btn" data-word="Make a fortune" onclick="speak(this.getAttribute('data-word'))">🔊</button>
+    </div>
+    <span class="chinese-section">发财</span>
+    <button class="mark-btn" onclick="toggleMark(this)" title="标记已掌握">✓</button>
+  </div>
+  <div class="word-item">
+    <div class="english-section">
+      <span class="word">Run out of</span>
+      <button class="speaker-btn" data-word="Run out of" onclick="speak(this.getAttribute('data-word'))">🔊</button>
+    </div>
+    <span class="chinese-section">用完</span>
+    <button class="mark-btn" onclick="toggleMark(this)" title="标记已掌握">✓</button>
+  </div>
+  <div class="word-item">
+    <div class="english-section">
+      <span class="word">Make sth clear</span>
+      <button class="speaker-btn" data-word="Make sth clear" onclick="speak(this.getAttribute('data-word'))">🔊</button>
+    </div>
+    <span class="chinese-section">明确表示</span>
+    <button class="mark-btn" onclick="toggleMark(this)" title="标记已掌握">✓</button>
+  </div>
+  <div class="word-item">
+    <div class="english-section">
+      <span class="word">In stock</span>
+      <button class="speaker-btn" data-word="In stock" onclick="speak(this.getAttribute('data-word'))">🔊</button>
+    </div>
+    <span class="chinese-section">有库存</span>
+    <button class="mark-btn" onclick="toggleMark(this)" title="标记已掌握">✓</button>
+  </div>
+  <div class="word-item">
+    <div class="english-section">
+      <span class="word">Reference</span>
+      <button class="speaker-btn" data-word="Reference" onclick="speak(this.getAttribute('data-word'))">🔊</button>
+    </div>
+    <span class="chinese-section">参考</span>
+    <button class="mark-btn" onclick="toggleMark(this)" title="标记已掌握">✓</button>
+  </div>
+  <div class="word-item">
+    <div class="english-section">
+      <span class="word">Law school</span>
+      <button class="speaker-btn" data-word="Law school" onclick="speak(this.getAttribute('data-word'))">🔊</button>
+    </div>
+    <span class="chinese-section">法学院</span>
+    <button class="mark-btn" onclick="toggleMark(this)" title="标记已掌握">✓</button>
+  </div>
+  <div class="word-item">
+    <div class="english-section">
+      <span class="word">Present</span>
+      <button class="speaker-btn" data-word="Present" onclick="speak(this.getAttribute('data-word'))">🔊</button>
+    </div>
+    <span class="chinese-section">展示</span>
+    <button class="mark-btn" onclick="toggleMark(this)" title="标记已掌握">✓</button>
+  </div>
+</div>
+
+<div class="empty-hint" id="emptyHint" style="display:none;">没有找到匹配的词汇</div>
+
+<footer>
+  点击 🔊 播放发音 · 点击 ✓ 标记已掌握 · 数据来自本地文件
+</footer>
+
+<script>
+// Speech Synthesis — explicitly pick a high-quality en-US voice
+const synth = window.speechSynthesis;
+let enUSVoice = null;
+
+// Load voices (async on some browsers) and cache the best en-US one
+function loadVoices() {
+  const voices = synth.getVoices();
+  // Prefer a known good voice, fall back to any en-US
+  const preferred = ['Samantha', 'Karen', 'Alex', 'Daniel', 'Moira', 'Fiona', 'Veena'];
+  for (const name of preferred) {
+    const v = voices.find(v => v.name === name && v.lang === 'en-US');
+    if (v) { enUSVoice = v; return; }
+  }
+  enUSVoice = voices.find(v => v.lang === 'en-US') || null;
+}
+loadVoices();
+synth.onvoiceschanged = loadVoices;
+
+function speak(text) {
+  if (!synth) { alert('浏览器不支持语音合成'); return; }
+  if (synth.speaking) { synth.cancel(); }
+
+  const btn = document.querySelector(`.speaker-btn[data-word="${text}"]`);
+  if (btn) { btn.classList.add('playing'); }
+
+  // Expand common dictionary abbreviations so TTS reads them as full words
+  let speakText = text
+    .replace(/\bsth\b/g, 'something')
+    .replace(/\bsb\b/g, 'somebody')
+    .replace(/…/g, '')
+    .replace(/[()]/g, '')
+    .trim();
+
+  const utterance = new SpeechSynthesisUtterance(speakText);
+  utterance.lang = 'en-US';
+  utterance.rate = 0.9;
+  // Force the exact en-US voice if available
+  if (enUSVoice) utterance.voice = enUSVoice;
+  utterance.onend = () => { if (btn) btn.classList.remove('playing'); };
+  utterance.onerror = () => { if (btn) btn.classList.remove('playing'); };
+
+  synth.speak(utterance);
+}
+
+// Mark as learned
+function toggleMark(el) {
+  el.closest('.word-item').classList.toggle('marked');
+}
+
+// Search filter
+const searchInput = document.getElementById('searchInput');
+const wordList = document.getElementById('wordList');
+const emptyHint = document.getElementById('emptyHint');
+const items = wordList.querySelectorAll('.word-item');
+
+searchInput.addEventListener('input', function() {
+  const query = this.value.toLowerCase().trim();
+  let visible = 0;
+  items.forEach(item => {
+    const en = item.querySelector('.word').textContent.toLowerCase();
+    const zh = item.querySelector('.chinese-section').textContent.toLowerCase();
+    const show = !query || en.includes(query) || zh.includes(query);
+    item.style.display = show ? '' : 'none';
+    if (show) visible++;
+  });
+  emptyHint.style.display = visible === 0 ? '' : 'none';
+});
+
+// Keyboard shortcut: Enter to speak first visible word
+searchInput.addEventListener('keydown', function(e) {
+  if (e.key === 'Enter') {
+    const visibleItems = [...items].filter(i => i.style.display !== 'none');
+    if (visibleItems.length === 1) {
+      speak(visibleItems[0].querySelector('.word').textContent);
+    }
+  }
+});
+</script>
+
+</body>
+</html>
